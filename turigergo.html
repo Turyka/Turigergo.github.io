@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turi Gergő — Mérnökinformatikus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F4EE;
+    --ink:#15130F;
+    --ink-dim:#5C5849;
+    --line:#DAD5C6;
+    --accent:#FF3D1A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    position:relative;
+    overflow-x:hidden;
+  }
+  
+  /* GRAIN OVERLAY OPTIMIZATION */
+  body::before{
+    content:'';
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    opacity:0.04; /* Slightly adjusted to compensate for no blend mode */
+    /* Removed mix-blend-mode as it causes massive scroll lag */
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    /* Force GPU hardware acceleration */
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--accent); color:#fff;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif; letter-spacing:-0.02em; color:var(--ink);}
+  em{font-family:'Instrument Serif',serif; font-style:italic; color:var(--accent); font-weight:400;}
+  .mono{font-family:'Space Mono',monospace;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50; 
+    background:rgba(246,244,238,0.88); 
+    backdrop-filter:blur(6px); 
+    border-bottom:1px solid var(--line);
+    /* Force GPU hardware acceleration for the blur */
+    transform: translateZ(0); 
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:58px;}
+  .wordmark{font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1rem; letter-spacing:-0.01em;}
+  .navlinks{display:flex; gap:26px; font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--ink-dim);}
+  .navlinks a:hover{color:var(--accent);}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:min(11vw,96px) 0 70px;}
+  .hero .tag{font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--ink-dim); display:block; margin-bottom:22px;}
+  .hero h1{
+    font-size:clamp(2.6rem, 9vw, 6rem);
+    line-height:0.96; font-weight:700; margin-bottom:16px;
+  }
+  .hero-sub{display:flex; justify-content:flex-start; margin-top:20px;}
+  .hero-sub p{max-width:46ch; font-size:0.98rem; color:var(--ink-dim); text-align:left;}
+  .facts{margin-top:36px; display:flex; flex-wrap:wrap; gap:8px 0; font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--ink-dim); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:14px 0;}
+  .facts span:not(:last-child)::after{content:'  /  '; color:var(--line);}
+  .cta-row{display:flex; gap:30px; margin-top:34px; flex-wrap:wrap;}
+  .cta-row a{font-family:'Space Mono',monospace; font-size:0.85rem; border-bottom:1.5px solid var(--ink); padding-bottom:3px; transition:border-color .15s, color .15s;}
+  .cta-row a:hover{border-color:var(--accent); color:var(--accent);}
+
+  /* ---------- SECTION BASE ---------- */
+  section{padding:80px 0;}
+  .sec-label{font-family:'Space Mono',monospace; font-size:0.75rem; letter-spacing:0.05em; color:var(--accent); display:flex; align-items:center; gap:8px; margin-bottom:20px;}
+  .sec-label::before{content:''; width:8px; height:8px; background:var(--accent); display:inline-block;}
+  .sec-title{font-size:clamp(1.7rem,4vw,2.6rem); margin-bottom:40px; max-width:16ch;}
+
+  /* ---------- SKILLS ---------- */
+  .skill-lead{font-family:'Bricolage Grotesque',sans-serif; font-size:clamp(1.3rem,2.6vw,1.9rem); font-weight:500; line-height:1.35; max-width:46ch; margin-bottom:48px;}
+  .skill-rows{border-top:2px solid var(--ink);}
+  .skill-row{display:grid; grid-template-columns:170px 1fr; gap:20px; padding:18px 0; border-bottom:1px solid var(--line);}
+  .skill-row .cat{font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--ink-dim); text-transform:uppercase;}
+  .skill-row .items{font-size:1rem;}
+  .skill-row .items b{font-weight:600;}
+
+  /* ---------- FEATURED ---------- */
+  .featured{border-top:3px solid var(--ink); border-bottom:3px solid var(--ink); padding:44px 0;}
+  .featured h3{font-size:clamp(1.6rem,3.5vw,2.3rem); margin:14px 0 18px; max-width:22ch;}
+  .featured p{color:var(--ink-dim); max-width:64ch; font-size:1rem; margin-bottom:18px;}
+  .featured .tags{font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--ink);}
+  .featured .tags span:not(:last-child)::after{content:' / '; color:var(--ink-dim);}
+
+  /* ---------- PROJECTS ---------- */
+  .proj-list{position:relative;}
+  .proj-row{
+    display:flex; align-items:baseline; gap:26px; padding:30px 0; border-bottom:1px solid var(--line);
+    cursor:pointer; position:relative;
+  }
+  .proj-row:first-child{border-top:2px solid var(--ink);}
+  .proj-row .idx{
+    font-family:'Bricolage Grotesque',sans-serif; font-size:1.1rem; color:transparent;
+    -webkit-text-stroke:1px var(--ink-dim); flex-shrink:0; width:34px;
+    transition:.2s;
+  }
+  .proj-row .title-wrap{flex:1; min-width:0;}
+  .proj-row h3{
+    font-size:clamp(1.3rem,3vw,2rem); font-weight:600; display:inline;
+    background-image:linear-gradient(var(--accent),var(--accent));
+    background-repeat:no-repeat; background-size:0% 2px; background-position:0 100%;
+    transition:background-size .25s ease, color .15s ease;
+    padding-bottom:4px;
+  }
+  .proj-row .static-thumb{
+    display:none; width:76px; height:52px; border:1px solid var(--line); flex-shrink:0;
+    overflow:hidden; background:#fff;
+  }
+  .proj-row .static-thumb img{width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(45%); transition:filter .2s ease;}
+  .proj-row:hover .static-thumb img{filter:grayscale(0%);}
+  .proj-row p{color:var(--ink-dim); font-size:0.88rem; margin-top:6px; max-width:60ch;}
+  .proj-row .tags{font-family:'Space Mono',monospace; font-size:0.72rem; color:var(--ink-dim); margin-top:8px;}
+  .proj-row .tags span:not(:last-child)::after{content:' / '; color:var(--line);}
+  .proj-row:hover .idx{-webkit-text-stroke:1px var(--accent);}
+  .proj-row:hover h3{background-size:100% 2px;}
+
+  /* cursor-follow preview */
+  .cursor-preview{
+    position:fixed; top:0; left:0; width:170px; height:118px;
+    pointer-events:none; z-index:60; opacity:0; transform:translate(-1000px,-1000px) rotate(-4deg);
+    transition:opacity .18s ease; border:1px solid var(--ink); background:#fff;
+    overflow:hidden;
+    box-shadow:6px 6px 0 var(--ink);
+    /* Hardware acceleration for the cursor movement */
+    will-change: transform;
+  }
+  .cursor-preview.on{opacity:1;}
+  .cursor-preview img{width:100%; height:100%; object-fit:cover; display:block;}
+
+  /* ---------- EXPERIENCE ---------- */
+  .exp-rows{border-top:2px solid var(--ink);}
+  .exp-row{display:grid; grid-template-columns:190px 1fr; gap:20px; padding:24px 0; border-bottom:1px solid var(--line);}
+  .exp-row .when{font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--accent);}
+  .exp-row h3{font-size:1.15rem; margin-bottom:4px; font-weight:600;}
+  .exp-row .role{font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--ink-dim); margin-bottom:8px;}
+  .exp-row p{color:var(--ink-dim); font-size:0.92rem; max-width:60ch;}
+
+  /* ---------- CONTACT ---------- */
+  footer{padding:90px 0 50px;}
+  footer h2{font-size:clamp(2.2rem,7vw,4.2rem); margin-bottom:40px; line-height:1;}
+  .contact-links{display:flex; flex-wrap:wrap; gap:14px;}
+  .contact-links a{
+    font-family:'Space Mono',monospace; font-size:0.95rem;
+    padding:14px 22px; border:1.5px solid var(--ink); position:relative; overflow:hidden; display:inline-block;
+  }
+  .contact-links a span{position:relative; z-index:2; transition:color .25s ease;}
+  .contact-links a::before{
+    content:''; position:absolute; inset:0; background:var(--ink); transform:translateY(101%);
+    transition:transform .25s ease; z-index:1;
+  }
+  .contact-links a:hover::before{transform:translateY(0);}
+  .contact-links a:hover span{color:var(--bg);}
+  .foot-note{margin-top:60px; font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--ink-dim); border-top:1px solid var(--line); padding-top:20px;}
+
+  @media(max-width:760px){
+    .hero-sub{justify-content:flex-start;}
+    .skill-row, .exp-row{grid-template-columns:1fr; gap:6px;}
+    .navlinks{display:none;}
+    .cursor-preview{display:none;}
+    .proj-row .static-thumb{display:flex;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="wordmark">TURI GERGŐ.</div>
+    <div class="navlinks">
+      <a href="#keszsegek">Készségek</a>
+      <a href="#projektek">Projektek</a>
+      <a href="#szakdolgozat">Szakdolgozat</a>
+      <a href="#tapasztalat">Tapasztalat</a>
+      <a href="#kapcsolat">Kapcsolat</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="tag mono">MÉRNÖKINFORMATIKUS HALLGATÓ</span>
+    <h1>Turi Gergő vagyok.</h1>
+    <div class="hero-sub">
+      <p>Webes, desktop és mobil alkalmazásokat építek, hálózati (Cisco, Juniper) és biztonsági háttérrel.</p>
+    </div>
+    <div class="facts">
+      <span>Cisco</span><span>Juniper</span><span>Linux</span><span>Windows</span><span>Python</span><span>React</span><span>Flutter</span><span>Laravel</span><span>Dart</span><span>Java</span><span>C#</span><span>C++</span>
+    </div>
+    <div class="cta-row">
+      <a href="#projektek">Projektek →</a>
+      <a href="#kapcsolat">Kapcsolat →</a>
+    </div>
+  </div>
+</section>
+
+<section id="keszsegek">
+  <div class="wrap">
+    <div class="sec-label">01 — KÉSZSÉGEK</div>
+    <p class="skill-lead">Kényelmesen mozgok a <b>hálózat</b> és a <b>szoftver</b> világában is, ez segít átlátni a rendszereket a kód alatt futó infrastruktúra felől is.</p>
+    <div class="skill-rows">
+      <div class="skill-row">
+        <div class="cat">Hálózat</div>
+        <div class="items"><b>Cisco</b>, <b>Juniper</b> — routing &amp; switching, hálózatbiztonság, forgalomelemzés</div>
+      </div>
+      <div class="skill-row">
+        <div class="cat">Szoftver</div>
+        <div class="items"><b>Python</b>, <b>React</b>, <b>Flask</b>, <b>SQL</b>, <b>Flutter / Dart</b>, <b>Java</b>, <b>C#</b>, <b>C++</b>, <b>Laravel</b></div>
+      </div>
+      <div class="skill-row">
+        <div class="cat">Rendszerek</div>
+        <div class="items"><b>Linux</b>, <b>Windows</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projektek">
+  <div class="wrap">
+    <div class="sec-label">02 — PROJEKTEK</div>
+    <h2 class="sec-title">Amiken dolgoztam</h2>
+    <div class="proj-list" id="projList">
+
+      <a class="proj-row" href="https://play.google.com/store/apps/details?id=pen.kamusz.egyetem.turi" target="_blank" rel="noopener" data-img="kampusz.png">
+        <div class="idx mono">01</div>
+        <div class="static-thumb"><img src="kampusz.png" alt="Pannon Egyetem alkalmazás"></div>
+        <div class="title-wrap">
+          <h3>Pannon Egyetem — Alkalmazás</h3>
+          <p>Nagykanizsai telefonalkalmazás.</p>
+          <div class="tags"><span>Laravel</span><span>Flutter</span><span>SQLite</span></div>
+        </div>
+      </a>
+
+      <a class="proj-row" href="https://labsquare.netlify.app/login" target="_blank" rel="noopener" data-img="labsquare.png">
+        <div class="idx mono">02</div>
+        <div class="static-thumb"><img src="labsquare.png" alt="Lab Request System"></div>
+        <div class="title-wrap">
+          <h3>Lab Request System</h3>
+          <p>Egyetemi labor-igénylő rendszer Flask + SQLAlchemy backenddel és React frontenddel.</p>
+          <div class="tags"><span>Flask</span><span>React</span><span>SQLAlchemy</span></div>
+        </div>
+      </a>
+
+      <a class="proj-row" href="#" target="_blank" rel="noopener" data-img="AED.png">
+        <div class="idx mono">03</div>
+        <div class="static-thumb"><img src="AED.png" alt="AED Szimulátor"></div>
+        <div class="title-wrap">
+          <h3>AED Szimulátor</h3>
+          <p>Magyar nyelvű defibrillátor-oktató alkalmazás, ritmuselemzéssel és sokk-folyamattal.</p>
+          <div class="tags"><span>Flutter</span><span>Golang</span></div>
+        </div>
+      </a>
+
+      <a class="proj-row" href="https://turyka.github.io/mohu-komposzt-app.github.io/" target="_blank" rel="noopener" data-img="mohu.png">
+        <div class="idx mono">04</div>
+        <div class="static-thumb"><img src="mohu.png" alt="Mohu barna kuka app"></div>
+        <div class="title-wrap">
+          <h3>Mohu barna kuka app</h3>
+          <p>Alkalmazás, amely segíti a felhasználókat a barna kuka gyűjtésének és elhelyezésének koordinálásában.</p>
+          <div class="tags"><span>Flutter</span><span>C#</span><span>JavaScript</span></div>
+        </div>
+      </a>
+
+      <a class="proj-row" href="#" target="_blank" rel="noopener" data-img="images/project-05.jpg">
+        <div class="idx mono">05</div>
+        <div class="static-thumb"><img src="images/project-05.jpg" alt="Robotikai útvonaltervezés"></div>
+        <div class="title-wrap">
+          <h3>Robotikai útvonaltervezés</h3>
+          <p>MATLAB PRM útvonaltervező és Pure Pursuit szabályozó, több célpontos navigációval.</p>
+          <div class="tags"><span>MATLAB</span><span>Robotika</span></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section id="szakdolgozat">
+  <div class="wrap">
+    <div class="sec-label">03 — DIPLOMAMUNKA</div>
+    <div class="featured">
+      <span class="mono" style="font-size:0.78rem; color:var(--ink-dim);">KIEMELT PROJEKT</span>
+      <h3>Hálózati Behatolásészlelő Rendszer (IDS)</h3>
+      <p>
+        A szakdolgozatom témája egy IDS tervezése és megvalósítása, amely a hálózati forgalmat figyeli, és a gyanús
+        vagy rosszindulatú mintázatokat valós időben jelzi.
+      </p>
+      <div class="tags"><span>Hálózatbiztonság</span><span>Forgalomelemzés</span><span>Python</span><span>Golang</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="tapasztalat">
+  <div class="wrap">
+    <div class="sec-label">04 — TAPASZTALAT</div>
+    <h2 class="sec-title">Eddigi utam</h2>
+    <div class="exp-rows">
+      <div class="exp-row">
+        <div class="when mono">2026. FEBRUÁR —<br>JELENLEG</div>
+        <div>
+          <h3>Innosquare Kft.</h3>
+          <div class="role">Szoftverfejlesztő</div>
+          <p>Fejlesztői munka mérnökinformatikus tanulmányaim mellett.</p>
+        </div>
+      </div>
+      <div class="exp-row">
+        <div class="when mono">FOLYAMATBAN</div>
+        <div>
+          <h3>Pannon Egyetem</h3>
+          <div class="role">Mérnökinformatikus BSc</div>
+          <p>Hálózati és szoftverfejlesztési fókuszú tanulmányok, szakdolgozati téma: hálózati behatolásészlelő rendszer (IDS).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="kapcsolat">
+  <div class="wrap">
+    <div class="sec-label">05 — KAPCSOLAT</div>
+    <h2>Dolgozzunk <em>együtt.</em></h2>
+    <div class="contact-links">
+      <a href="mailto:Turigergo14@gmail.com"><span>Turigergo14@gmail.com</span></a>
+      <a href="https://github.com/Turyka" target="_blank" rel="noopener"><span>GitHub</span></a>
+    </div>
+    <div class="foot-note">© 2026 · Turi Gergő</div>
+  </div>
+</footer>
+
+<div class="cursor-preview" id="cursorPreview">
+  <img id="cursorImg" src="images/project-01.jpg" alt="">
+</div>
+
+<script>
+  const preview = document.getElementById('cursorPreview');
+  const previewImg = document.getElementById('cursorImg');
+  const list = document.getElementById('projList');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+  if(!isTouch && list){
+    let animationFrameId; // Added for RequestAnimationFrame throttling
+    
+    list.addEventListener('mousemove', (e) => {
+      // Cancel previous frame to prevent piling up events and lagging
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      // Request next available frame
+      animationFrameId = requestAnimationFrame(() => {
+        preview.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 60}px) rotate(-4deg)`;
+      });
+    });
+
+    list.querySelectorAll('.proj-row').forEach(row => {
+      row.addEventListener('mouseenter', () => {
+        previewImg.src = row.getAttribute('data-img');
+        preview.classList.add('on');
+      });
+      row.addEventListener('mouseleave', () => preview.classList.remove('on'));
+    });
+  }
+</script>
+
+</body>
+</html>
